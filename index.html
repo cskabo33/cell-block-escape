@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cell block escape</title>
+<meta name="claude:search" content="A vocabulary escape room for a high school sociology unit on crime and punishment. Students crack five cell-door locks by solving puzzles on crime, the UCR and index crimes, victimless and organized crime, the criminal justice system, and the four approaches to punishment. It shows a row of barred cell doors that swing open, offers hints, and ends with a copyable escape code. There is no timer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE a game, calm and school-friendly
+   IDEA a cell block: five barred doors, each with a combination lock
+   PICTURE the row of cell doors across the top; opened doors swing to green
+   COLOUR concrete grey ground band, near-black bars, stamp red locks, green when open; white page
+   TYPE Courier Prime (stencilled lock labels) + Public Sans
+   LAYOUT doors band with doors-open count, puzzle card below; doors shrink to a strip on a phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#15171a,#eeeae0);--mute:light-dark(#545862,#a9a59a);--wall:light-dark(#cfd0cc,#2a2b2a);--wall2:light-dark(#e6e6e2,#1f201f);--paper:light-dark(#fbfbf9,#1b1b1a);--line:light-dark(#b9bab4,#4a4b48);--red:light-dark(#c8102e,#ff5a6e);--green:light-dark(#1f7a3a,#5fd38a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.typed{font-family:"Courier Prime","Courier New",monospace;letter-spacing:-.01em}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{padding:22px max(5vw,16px) 16px;max-width:1240px;margin:0 auto;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:end}
+.top h1{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0 0 4px}
+.top p{margin:0;color:var(--mute);max-width:60ch}
+.clock{font-family:"Courier Prime",monospace;font-weight:700;font-size:clamp(28px,4vw,40px);white-space:nowrap}
+.clock small{display:block;font-size:13px;font-weight:400;color:var(--mute);font-family:"Public Sans",sans-serif}
+.block{background:var(--wall);padding:20px max(5vw,16px) 0;border-bottom:10px solid var(--ink)}
+.doors{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(6px,1.5vw,18px)}
+.door{border:0;background:none;padding:0;cursor:pointer;text-align:center;color:var(--ink)}
+.door svg{display:block;width:100%;height:auto;max-height:200px}
+.door span{display:block;font-family:"Courier Prime",monospace;font-weight:700;font-size:clamp(12px,1.6vw,15px);padding:6px 0 8px}
+.door[aria-current=true] span{text-decoration:underline;text-decoration-thickness:3px}
+.door:disabled{cursor:not-allowed;opacity:.55}
+.gate{transition:transform .7s ease;transform-origin:8px 50%}
+.open .gate{transform:scaleX(.18)}
+</style>
+<header class="top">
+  <div><h1>Cell block escape</h1><p>Five locked doors stand between you and the exit. Solve each lock with what you know from your crime and punishment notes. Take your time, and use a hint if you get stuck.</p></div>
+  <div class="clock" id="clock"><span id="opened">0 of 5</span><small id="hintsUsed">doors open</small></div>
+</header>
+<section class="block"><div class="doors" id="doors"></div></section>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:clamp(18px,3vw,36px) max(5vw,16px) 48px}
+.puzzle{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:28px}
+@media(max-width:780px){.puzzle{grid-template-columns:minmax(0,1fr)}}
+main h2{font-size:clamp(26px,3.6vw,36px);line-height:1.1;margin:0 0 8px}
+.lede{color:var(--mute);margin:0 0 16px;max-width:66ch}
+.list{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.list li{border:1px solid var(--line);border-radius:6px;padding:10px 12px;background:var(--paper);display:flex;gap:12px;align-items:baseline}
+.tag{font-family:"Courier Prime",monospace;font-weight:700;font-size:20px;flex:none;min-width:1.6em}
+.lock{border:3px solid var(--ink);border-radius:12px;padding:18px;background:var(--paper);align-self:start}
+.lock h3{margin:0 0 10px;font-size:20px}
+.dial{font-family:"Courier Prime",monospace;font-size:28px;font-weight:700;letter-spacing:.3em;text-transform:uppercase;width:100%;border:2px solid var(--ink);border-radius:8px;padding:10px 12px;background:var(--bg);text-align:center}
+.btn{border:0;background:var(--ink);color:var(--bg);border-radius:6px;padding:12px 18px;min-height:44px;cursor:pointer;font-weight:700}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.msg{min-height:1.6em;margin:10px 0 0;font-weight:600}
+.msg.no{color:var(--red)}.msg.ok{color:var(--green)}
+.hint{margin-top:12px;padding:10px 12px;border-left:4px solid var(--red);background:var(--wall2);border-radius:0 6px 6px 0}
+.blank{display:grid;gap:6px}
+.blank input{border:2px solid var(--line);border-radius:6px;padding:8px 10px;font-size:16px;background:var(--bg);width:min(260px,100%)}
+.blank input.good{border-color:var(--green);background:color-mix(in srgb,var(--green) 12%,var(--bg))}
+.tf{display:flex;gap:6px;flex:none}
+.tf button{border:2px solid var(--ink);background:transparent;border-radius:6px;min-width:44px;min-height:44px;font-weight:700;cursor:pointer}
+.tf button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-4px)}}
+.free{text-align:center;padding:20px 0}
+.free .big{font-family:"Courier Prime",monospace;font-weight:700;font-size:clamp(40px,8vw,80px);line-height:1;color:var(--green);margin:0 0 10px}
+.code{font-family:"Courier Prime",monospace;font-weight:700;font-size:22px;border:2px dashed var(--ink);border-radius:8px;padding:12px;display:inline-block;margin:12px 0;overflow-wrap:anywhere}
+.name input{border:1px solid var(--line);background:var(--paper);border-radius:6px;padding:10px 12px;font-size:16px;width:min(320px,100%)}
+</style>
+<main id="main" aria-live="polite"></main>
+
+<script>
+{
+const CELLS=[
+{name:"Cell 1",title:"The definitions lock",lede:"Each clue matches one numbered term. Write the term numbers in clue order, A to D, to get the 4-digit code.",
+ kind:"code",answer:"2534",
+ left:`<p><b>Terms</b></p><ul class="list"><li><span class="tag">1</span>Retribution</li><li><span class="tag">2</span>Crime</li><li><span class="tag">3</span>Recidivism</li><li><span class="tag">4</span>Deterrence</li><li><span class="tag">5</span>Uniform Crime Reports</li><li><span class="tag">6</span>Incarceration</li></ul>
+ <p style="margin-top:16px"><b>Clues</b></p><ul class="list"><li><span class="tag">A</span>An act committed in violation of the law</li><li><span class="tag">B</span>The FBI's collection of crime statistics from police departments across the U.S.</li><li><span class="tag">C</span>The repetition of criminal behavior</li><li><span class="tag">D</span>Discouraging criminal acts by threatening punishment</li></ul>`,
+ hint:"Clue A is the very first definition in your notes, and its term is number 2. Now find B, C, and D."},
+{name:"Cell 2",title:"The evidence locker",lede:"Eight crimes are tagged with letters. Only the property index crimes are the key. Type their letters in the order they appear.",
+ kind:"code",answer:"JAIL",
+ left:`<ul class="list"><li><span class="tag">J</span>Hot-wiring a neighbor's car and driving off</li><li><span class="tag">R</span>Taking a jogger's phone at knifepoint</li><li><span class="tag">A</span>Setting fire to an empty barn</li><li><span class="tag">O</span>Beating someone with a bat and breaking his arm</li><li><span class="tag">I</span>Breaking into a closed store at night to steal</li><li><span class="tag">M</span>Killing a man during an argument</li><li><span class="tag">L</span>Shoplifting a pair of shoes</li><li><span class="tag">U</span>Running an illegal poker game for adults</li></ul>`,
+ hint:"The property index crimes are burglary, larceny-theft, motor vehicle theft, and arson. The poker game is a victimless crime, not an index crime."},
+{name:"Cell 3",title:"The approach lock",lede:"Each punishment has a number. Enter the numbers in this order: deterrence, retribution, incarceration, rehabilitation.",
+ kind:"code",answer:"9725",
+ left:`<ul class="list"><li><span class="tag">7</span>A judge orders a thief to pay back the $500 she stole</li><li><span class="tag">2</span>A life sentence for murder</li><li><span class="tag">9</span>A $250 speeding ticket</li><li><span class="tag">5</span>GED and job-training classes in prison</li></ul>`,
+ hint:"Your notes give speeding tickets as the deterrence example, so the code starts with 9."},
+{name:"Cell 4",title:"The word lock",lede:"Fill in each blank. When you get one right, its first letter appears. Those letters spell the code word.",
+ kind:"blanks",answer:"COURT",
+ blanks:[["Deterrence works if people believe they are likely to get ______ and the punishment is severe.","caught"],["Groups that regulate relations among criminal enterprises commit ______ crime.","organized"],["The FBI collects crime statistics in the ______ Crime Reports.","uniform"],["Changing or reforming a criminal through resocialization is ______.","rehabilitation"],["Stealing without force, like shoplifting, is larceny-______.","theft"]],
+ hint:"The code word is where Tyler's case would be decided. The first answer is \"caught.\""},
+{name:"Cell 5",title:"The final door",lede:"Mark each statement true or false. The door only opens when all six are right.",
+ kind:"tf",answer:"TFTFTT",
+ stmts:["Juveniles who are tried as adults can be sent to adult prison.","The UCR counts deaths caused by accidents or negligence as murder.","Gambling between willing adults is an example of a victimless crime.","In America, retribution can include personal revenge by the victim.","Incarceration tends to desocialize people.","The three parts of the criminal justice system are police, courts, and the correctional system."],
+ hint:"Two of the six are false. Check your notes on what the UCR leaves out of murder, and on how retribution must be carried out."}];
+
+const fresh=()=>({cur:0,open:[],hints:[],tries:{},blanks:{},tf:{},start:Date.now(),end:null,name:""});
+let S=fresh();
+try{const d=JSON.parse(localStorage.getItem("cell-escape-v1")||"null");if(d&&Array.isArray(d.open))S=Object.assign(fresh(),d)}catch(e){}
+window.claude?.hot?.snapshot?.(()=>S);
+const save=()=>{try{localStorage.setItem("cell-escape-v1",JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+const hintTxt=()=>S.hints.length+" hint"+(S.hints.length===1?"":"s");
+const codeTxt=()=>(S.name||"Name")+" | ESCAPED | "+hintTxt()+" used";
+
+function doorSVG(i,open){const bars=[...Array(5)].map((_,k)=>`<rect x="${14+k*16}" y="14" width="5" height="128" rx="2" fill="var(--ink)"/>`).join("");
+ return `<svg viewBox="0 0 100 160" aria-hidden="true"><rect x="0" y="0" width="100" height="160" fill="var(--wall2)"/><rect x="4" y="4" width="92" height="152" fill="none" stroke="var(--ink)" stroke-width="5"/>
+ <rect x="8" y="8" width="84" height="144" fill="${open?"color-mix(in srgb,var(--green) 22%,var(--wall2))":"var(--wall2)"}"/>
+ <g class="gate">${bars}<rect x="8" y="40" width="84" height="5" fill="var(--ink)"/><rect x="8" y="112" width="84" height="5" fill="var(--ink)"/>
+ ${open?"":`<rect x="66" y="70" width="20" height="18" rx="3" fill="var(--red)"/><path d="M70 70v-6a6 6 0 0 1 12 0v6" fill="none" stroke="var(--red)" stroke-width="3"/>`}</g>
+ <text x="50" y="30" text-anchor="middle" font-family="Courier Prime,monospace" font-weight="700" font-size="16" fill="var(--ink)" style="paint-order:stroke;stroke:var(--wall2);stroke-width:4px">${i+1}</text></svg>`}
+
+function doors(){$("doors").innerHTML=CELLS.map((c,i)=>{const open=S.open.includes(i);const avail=i===0||S.open.includes(i-1);
+ return `<button class="door${open?" open":""}" data-door="${i}" ${avail?"":"disabled"} aria-current="${S.cur===i&&!S.end}" aria-label="${c.name}${open?", open":avail?", locked":", not reached yet"}">${doorSVG(i,open)}<span>${open?"Open":c.name}</span></button>`}).join("")}
+
+function puzzle(){const c=CELLS[S.cur];const open=S.open.includes(S.cur);const t=S.tries[S.cur]||0;const hinted=S.hints.includes(S.cur);let left=c.left||"",lock="";
+ if(c.kind==="blanks"){left=`<div class="blank">${c.blanks.map((b,k)=>{const v=S.blanks[k]||"";const good=v.trim().toLowerCase()===b[1];return `<label for="b${k}">${esc(b[0])}</label><div class="row" style="margin:0 0 10px"><input id="b${k}" data-blank="${k}" value="${esc(v)}" autocomplete="off" class="${good?"good":""}"><b class="typed" style="font-size:22px">${good?b[1][0].toUpperCase():"_"}</b></div>`}).join("")}</div>`}
+ if(c.kind==="tf"){left=`<ul class="list">${c.stmts.map((s,k)=>`<li><div class="tf"><button data-tf="${k}" data-v="T" aria-pressed="${S.tf[k]==="T"}">T</button><button data-tf="${k}" data-v="F" aria-pressed="${S.tf[k]==="F"}">F</button></div><span>${esc(s)}</span></li>`).join("")}</ul>`;
+  lock=`<p style="margin:0 0 6px">Statements marked: ${Object.keys(S.tf).length} of 6</p><button class="btn" id="try" ${open?"disabled":""}>Try the door</button>`}
+ else lock=`<label for="dial" class="typed" style="font-weight:700">Enter the code</label><input class="dial" id="dial" maxlength="${c.answer.length}" autocomplete="off" ${open?`value="${c.answer}" disabled`:""}><div class="row"><button class="btn" id="try" ${open?"disabled":""}>Try the lock</button></div>`;
+ return `<div class="puzzle"><div><h2>${c.name}: ${esc(c.title)}</h2><p class="lede">${esc(c.lede)}</p>${left}</div>
+ <div class="lock" id="lockbox"><h3>${open?"Unlocked":"Locked"}</h3>${lock}
+ <p class="msg ${open?"ok":t?"no":""}" id="msg">${open?"The door swings open.":t?"The lock won't budge. Tries: "+t:""}</p>
+ ${open?`<div class="row"><button class="btn" data-door="${S.cur+1}">${S.cur===4?"Walk out":"Go to "+CELLS[S.cur+1].name}</button></div>`:
+ hinted?`<div class="hint"><b>Hint:</b> ${esc(c.hint)}</div>`:`<div class="row"><button class="btn ghost" id="hint">Get a hint</button></div>`}</div></div>`}
+
+function freeView(){
+ return `<div class="free"><p class="big">You're free</p><p>You opened all five doors using ${hintTxt()}.</p>
+ <label class="name"><b>Your name</b><br><input id="nm" value="${esc(S.name)}" autocomplete="name"></label><br>
+ <div class="code" id="code">${esc(codeTxt())}</div>
+ <div class="row" style="justify-content:center"><button class="btn" id="copy">Copy escape code</button><button class="btn ghost" id="reset">Play again</button></div><p id="cp" style="font-size:14px"></p></div>`}
+
+function render(){doors();$("main").innerHTML=S.end?freeView():S.cur>4?"":puzzle();tick();save()}
+function tick(){$("opened").textContent=S.open.length+" of 5"}
+
+function attempt(){const c=CELLS[S.cur];let guess="";
+ if(c.kind==="tf")guess=c.stmts.map((_,k)=>S.tf[k]||"?").join("");else guess=($("dial").value||"").trim().toUpperCase();
+ if(guess===c.answer){S.open.push(S.cur);render()}
+ else{S.tries[S.cur]=(S.tries[S.cur]||0)+1;save();$("msg").className="msg no";$("msg").textContent="The lock won't budge. Tries: "+S.tries[S.cur];const lb=$("lockbox");lb.classList.remove("shake");void lb.offsetWidth;lb.classList.add("shake")}}
+
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.door!==undefined){const i=+b.dataset.door;if(i>4){S.end=Date.now();render();return}S.cur=i;render();return}
+ if(b.id==="try"){attempt();return}
+ if(b.id==="hint"){S.hints.push(S.cur);render();return}
+ if(b.dataset.tf!==undefined){S.tf[b.dataset.tf]=b.dataset.v;render();return}
+ if(b.id==="reset"){if(b.dataset.armed){const n=S.name;S=fresh();S.name=n;render()}else{b.dataset.armed="1";b.textContent="Click again to restart"}return}
+ if(b.id==="copy"){const t=$("code").textContent;navigator.clipboard.writeText(t).then(()=>{$("cp").textContent="Copied. Paste it where your teacher asks."}).catch(()=>{const r=document.createRange();r.selectNodeContents($("code"));const s=getSelection();s.removeAllRanges();s.addRange(r);$("cp").textContent="Copy was blocked. Press Ctrl+C or Cmd+C."})}});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="dial")attempt()});
+document.addEventListener("input",e=>{const t=e.target;
+ if(t.dataset.blank!==undefined){S.blanks[t.dataset.blank]=t.value;const c=CELLS[3];const b=c.blanks[+t.dataset.blank];const good=t.value.trim().toLowerCase()===b[1];t.classList.toggle("good",good);t.nextElementSibling.textContent=good?b[1][0].toUpperCase():"_";save()}
+ if(t.id==="nm"){S.name=t.value;$("code").textContent=codeTxt();save()}});
+render();
+}
+</script>
+</body>
+</html>
